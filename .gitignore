@@ -3,6 +3,8 @@ index/
 mlruns/
 mlartifacts/
 *.png
+!captures/*.png
+!planning_diffusion.png
 .env
 .venv/
 mlflow.db
