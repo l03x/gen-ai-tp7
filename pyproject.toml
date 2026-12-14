@@ -1,0 +1,35 @@
+[project]
+name = "tp7-genai"
+version = "0.1.0"
+description = "TP 7 : Applications LLM, RAG et diffusion"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1.40",
+    "python-dotenv",
+    "pydantic>=2",
+    "numpy",
+    "matplotlib",
+    "sentence-transformers",
+    "torch",                      # version CPU (voir [tool.uv.sources])
+    "faiss-cpu",
+    "streamlit",
+    "mlflow",
+]
+
+[project.optional-dependencies]
+# Partie 6 (optionnel) : génération d'images avec sd-turbo
+diffusion = ["diffusers", "accelerate"]
+# Pour aller plus loin : recherche hybride BM25
+bm25 = ["rank_bm25"]
+
+[tool.uv]
+package = false
+
+# torch sans CUDA : wheels CPU de PyTorch (beaucoup plus légers)
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

@@ -1,0 +1,15 @@
+openai>=1.40
+python-dotenv
+pydantic>=2
+numpy
+matplotlib
+sentence-transformers
+faiss-cpu
+streamlit
+mlflow
+# Partie 6 (optionnel) :
+torch
+diffusers
+accelerate
+# Pour aller plus loin (recherche hybride) :
+rank_bm25
