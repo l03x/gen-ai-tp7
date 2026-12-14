@@ -6,7 +6,7 @@
 `base_url` personnalisée), configurée dans `.env`. L'environnement est géré avec uv (`uv sync`), avec `torch` en
 version CPU.
 
-**1.2.** Le modèle (`sonnet`) est servi par une API : rien n'est téléchargé, donc pas de taille à relever. Le seul
+**1.2.** Le modèle est servi par une API : rien n'est téléchargé, donc pas de taille à relever. Le seul
 modèle local est le modèle d'embedding de la partie 4.
 
 **1.3.** `llm()` envoie les messages au LLM et renvoie le message de réponse (texte et éventuels appels d'outils).
@@ -21,20 +21,21 @@ outils que le modèle peut demander d'appeler ; c'est l'application qui les exé
 `minimum`/`maximum` sur `note`.
 
 **2.2.** Les trois JSON incorrects (sentiment « super », note 7, texte avant le JSON) sont rejetés par Pydantic, avec
-un message qui indique la règle violée.
+un message qui indique la règle violée (début de la capture).
 
 **2.3.**
 
 | Mode | Essais | JSON valides | Sentiment exact /20 | Note exacte /20 | Durée (s) |
 |---|---|---|---|---|---|
-| prompt | 1 | 0 % | 0 | 0 | 40,2 |
-| json | 1 | 100 % | 20 | 20 | 39,0 |
-| schema | 1 | 100 % | 20 | 20 | 51,8 |
-| prompt | 3 | 100 % | 20 | 20 | 81,1 |
+| prompt | 1 | 0 % | 0 | 0 | 38,0 |
+| json | 1 | 95 % | 19 | 19 | 36,9 |
+| schema | 1 | 100 % | 20 | 20 | 49,1 |
+| prompt | 3 | 100 % | 20 | 20 | 73,8 |
 
 Avec la consigne seule, le modèle entoure son JSON d'un bloc Markdown (` ```json `) : le contenu est juste mais la
 réponse n'est pas analysable. La boucle de correction règle le problème au prix d'un appel supplémentaire par avis.
-Les modes json et schema sont valides dès le premier essai.
+Le mode json impose un JSON mais pas sa structure : une réponse sur 20 est encore rejetée par Pydantic. Seul le
+mode schema, qui impose la structure, est valide à chaque fois dès le premier essai.
 
 **2.4.** Non : la validation vérifie la forme, pas la justesse. Un avis négatif classé « positif » reste un JSON
 valide ; il faut comparer aux valeurs attendues de `avis.csv`. Ici les deux coïncident, mais ce sont deux mesures
@@ -51,7 +52,7 @@ entier : le guillemet qui ouvrirait `"quatre"` n'est pas autorisé, il ne peut d
 **3.1.** Le LLM ne voit pas le code des outils, seulement leur nom, leur description et le schéma de leurs
 paramètres. C'est avec ce texte qu'il décide quel outil appeler et avec quels arguments.
 
-**3.2.** Les notes de Salma sont renvoyées ; l'outil inconnu `rm_rf` est refusé par la liste blanche ; l'argument
+**3.2.** (Début de la capture.) Les notes de Salma sont renvoyées ; l'outil inconnu `rm_rf` est refusé par la liste blanche ; l'argument
 inventé `city` provoque une erreur renvoyée au LLM au lieu de faire planter le programme.
 
 **3.3.** Aucun outil n'a été appelé (capture ci-dessus) : le modèle répond sans météo, calcule la moyenne lui-même et
@@ -97,7 +98,7 @@ fonctionne bien mieux sur les passages du cours.
 ![Sortie de partie4_rag.py](captures/partie4_rag.png)
 
 **6.1.** Sur l'exemple, P@5 = 2/5, R@5 = 2/3 et le rang réciproque de [x, y, a] vaut 1/3 : les fonctions donnent ces
-valeurs.
+valeurs (capture).
 
 **6.2.**
 
@@ -113,7 +114,7 @@ pertinents, donc la précision baisse alors que le rappel monte.
 **6.3.** Pour top-k/top-p, le modèle répond à partir du contexte et cite ses sources [1][2]. Pour la Coupe du monde,
 il répond « Je ne sais pas », comme le demande le prompt, même si FAISS renvoie toujours des passages.
 
-**6.4.** Des chunks plus petits sont plus nombreux et donnent un meilleur classement, car chaque embedding parle d'un
+**6.4.** (Fin de la capture, index construits par `partie4_index.py`.) Des chunks plus petits sont plus nombreux et donnent un meilleur classement, car chaque embedding parle d'un
 seul sujet ; des chunks plus grands sont moins nombreux et dégradent le classement, mais apportent plus de contexte au
 LLM. La taille de 60 mots est un bon compromis.
 
@@ -123,6 +124,8 @@ LLM. La taille de 60 mots est un bon compromis.
 
 **8.1.** Streamlit ré-exécute tout le script à chaque interaction : `st.session_state` conserve l'historique de la
 conversation, et `@st.cache_resource` évite de recharger le modèle d'embedding et l'index à chaque fois.
+
+![Application sans RAG](captures/app_sans_rag.png)
 
 **8.2.** Avec RAG, la réponse est courte, tirée du cours et cite ses sources ; sur une question hors sujet, elle
 refuse (capture). Sans RAG, la réponse est plus longue et détaillée, mais sans source, et rien ne garantit qu'elle
@@ -147,7 +150,7 @@ Les formules et résultats sont aussi mis en forme dans `docs/diffusion.pdf`, g�
 **9.1.** Le signal décroît et le bruit croît avec t ; le SNR vaut 1 vers **t ≈ 259**, et à t = 1000 il ne reste
 pratiquement que du bruit.
 
-![Planning de bruit](planning_diffusion.png)
+![Planning de bruit](captures/planning_diffusion.png)
 
 **9.2.** Les deux méthodes donnent la même variance (environ 1) : le processus conserve la variance, et la forme
 fermée permet de sauter directement à n'importe quel t. La corrélation entre x_t et x₀ vaut √ᾱ_t, la part du signal
@@ -162,3 +165,32 @@ obtenu par interpolation linéaire n'a plus l'allure d'un bruit gaussien et donn
 le slerp.
 
 **9.5.** Non réalisée. La graine fixe le bruit de départ : même graine et même prompt donnent la même image.
+
+## Partie 7 : Synthèse
+
+**10.1.** Architecture de l'application :
+
+```mermaid
+flowchart LR
+    U["Utilisateur"] --> APP["Interface Streamlit<br/>app.py (cours 3.4)"]
+    APP --> RAG["Recherche : embeddings + FAISS<br/>partie 4 (cours 3.5)"]
+    RAG --> P["Prompt augmenté<br/>passages + consigne"]
+    P --> LLM["LLM via API compatible OpenAI<br/>config.llm()"]
+    LLM <--> OUT["Outils : function calling / ReAct<br/>partie 3"]
+    LLM --> V["Sortie structurée validée<br/>Pydantic, partie 2"]
+    LLM --> APP
+    ML["MLflow : suivi des configurations<br/>partie 5 (cours 3.4)"] -.-> RAG
+    ML -.-> LLM
+```
+
+La question passe par l'interface, la recherche récupère les passages du cours, le prompt augmenté est envoyé au
+LLM, qui peut appeler des outils (exécutés par l'application) ou produire une sortie validée. MLflow compare les
+configurations (k, T) hors ligne.
+
+**10.2.** Deux améliorations :
+
+- **Recherche hybride BM25 + RRF** : combiner la recherche par mots-clés et la recherche sémantique rattraperait les
+  questions mal classées (comme « mode collapse »). Métrique : MRR et R@k sur le jeu d'évaluation.
+- **Seuil de score** : si le meilleur passage est trop peu similaire, répondre « Je ne sais pas » sans appeler le
+  LLM, ce qui rend le refus plus fiable et économise un appel. Métrique : taux de refus sur des questions hors sujet,
+  et taux de faux refus sur des questions du cours.

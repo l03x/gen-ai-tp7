@@ -50,6 +50,17 @@ if __name__ == "__main__":
         lignes = list(csv.DictReader(f))
     print(json.dumps(Avis.model_json_schema(), ensure_ascii=False, indent=1)[:400], "...")
 
+    # 2.2 : trois JSON incorrects, rejetés sans appeler le LLM
+    for brut in ['{"titre": "X", "sentiment": "super", "note": 3}',
+                 '{"titre": "X", "sentiment": "positif", "note": 7}',
+                 'Voici le JSON : {"titre": "X", "sentiment": "positif", "note": 3}']:
+        try:
+            Avis.model_validate_json(brut)
+            print("accepté :", brut)
+        except ValidationError as e:
+            print(f"rejeté : {brut}\n   -> {e.errors()[0]['msg']}")
+    print()
+
     for mode, essais in [("prompt", 1), ("json", 1), ("schema", 1), ("prompt", 3)]:
         t0 = time.time()
         res = [extraire(l["avis"], mode, essais)[0] for l in lignes]

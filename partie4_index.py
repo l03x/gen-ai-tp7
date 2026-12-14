@@ -65,6 +65,13 @@ if __name__ == "__main__":
     json.dump({"chunks": chunks, "meta": meta}, open("index/chunks.json", "w", encoding="utf-8"), ensure_ascii=False)
     print("Index enregistré : index/cours.faiss (", index.ntotal, "vecteurs )")
 
+    # 6.4 : mêmes étapes pour d'autres tailles de chunks (évaluées dans partie4_rag.py)
+    for c in (30, 120):
+        ch, me = construire_chunks(docs, c)
+        faiss.write_index(construire_index(encode(ch)), f"index/cours_c{c}.faiss")
+        json.dump({"chunks": ch, "meta": me}, open(f"index/chunks_c{c}.json", "w", encoding="utf-8"), ensure_ascii=False)
+        print(f"c = {c} : {len(ch)} chunks -> index/cours_c{c}.faiss")
+
     # Similarité sémantique : sans mot commun
     p = encode(["Le chat dort sur le canapé", "Un félin se repose", "La bourse a chuté"])
     print("Matrice des cosinus :\n", (p @ p.T).round(2))

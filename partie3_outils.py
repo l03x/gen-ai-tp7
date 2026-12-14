@@ -82,6 +82,11 @@ def agent(question, max_tours=4, verbose=True):
 
 
 if __name__ == "__main__":
+    # 3.2 : vérification de executer_appel() sans LLM
+    for appel in [{"function": {"name": "notes_etudiant", "arguments": {"prenom": "Salma"}}},
+                  {"function": {"name": "rm_rf", "arguments": {}}},
+                  {"function": {"name": "get_meteo", "arguments": {"city": "Settat"}}}]:
+        print(f"{appel['function']['name']}({appel['function']['arguments']}) -> {executer_appel(appel)}")
     for q in ["Quel temps fait-il à Settat ?",
               "Calcule la moyenne de 12 (coef 2), 15 (coef 1) et 17,5 (coef 3).",
               "Quelle est la moyenne de Salma si le TP compte 40 % et l'examen 60 % ?",

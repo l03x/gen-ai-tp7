@@ -85,9 +85,17 @@ if __name__ == "__main__":
     for s, i in rag.rechercher(q):
         print(f"{s:.3f}  {rag.meta[i]['source']}  {rag.chunks[i][:70]}...")
     print("\n--- Prompt augmenté ---\n", rag.prompt(q)[0][:700], "...")
+    # 6.1 : vérification des métriques sur l'exemple de l'énoncé
+    print("\nP@5, R@5 :", precision_rappel(list("abcde"), {"a", "c", "z"}, 5),
+          "| RR([x, y, a]) :", rang_reciproque(list("xya"), {"a"}))
     for k in (1, 3, 5):
         print(f"k = {k} :", {m: round(v, 3) for m, v in evaluer(rag, k).items()})
     evaluer(rag, 3, verbose=True)
+    # 6.4 : influence de la taille des chunks (index construits par partie4_index.py)
+    print()
+    for c in (30, 60, 120):
+        r = rag if c == 60 else RAG(rag.encode, f"index/cours_c{c}.faiss", f"index/chunks_c{c}.json")
+        print(f"c = {c:3d} ({len(r.chunks):2d} chunks) :", {k: {m: round(v, 3) for m, v in evaluer(r, k).items()} for k in (1, 3)})
     for question in [q, "Qui a gagné la Coupe du monde 2022 ?"]:
         rep, sources = rag.repondre(question)
         print(f"\nQ : {question}\nR : {rep}\nSources : {sources}")

@@ -54,7 +54,7 @@ print(f"‖z1‖ = {np.linalg.norm(z1):.1f} | ‖lerp(0,5)‖ = {np.linalg.norm(
 plt.figure(figsize=(7, 3.5))
 plt.plot(np.sqrt(alphas_bar), label="√ᾱ_t (signal)"); plt.plot(np.sqrt(1 - alphas_bar), label="√(1−ᾱ_t) (bruit)")
 plt.axvline(t_snr1, ls="--", c="k", label=f"SNR = 1 (t ≈ {t_snr1})"); plt.legend(); plt.xlabel("t")
-plt.tight_layout(); plt.savefig("planning_diffusion.png", dpi=120)
+plt.tight_layout(); plt.savefig("captures/planning_diffusion.png", dpi=120)
 
 # ------------------------------------------------------------------ Rapport Typst (seulement si typst est installé)
 if shutil.which("typst"):
@@ -79,7 +79,7 @@ $macron(alpha)_t = product_(s=1)^t alpha_s$ et $"SNR"(t) = macron(alpha)_t / (1 
 
 Le SNR vaut 1 vers $t approx {t_snr1}$.
 
-#figure(image("../planning_diffusion.png", width: 70%), caption: [Signal et bruit en fonction de $t$])
+#figure(image("../captures/planning_diffusion.png", width: 70%), caption: [Signal et bruit en fonction de $t$])
 
 = Forme fermée
 $ x_t = sqrt(macron(alpha)_t) x_0 + sqrt(1 - macron(alpha)_t) epsilon, quad epsilon ~ cal(N)(0, I) $
@@ -108,7 +108,7 @@ $norm("slerp") = {np.linalg.norm(slerp(z1, z2, 0.5)):.1f}$.
 """
     os.makedirs("docs", exist_ok=True)
     open("docs/diffusion.typ", "w", encoding="utf-8").write(doc)
-    # --root . : la figure est à la racine du projet, en dehors de docs/
+    # --root . : la figure est dans captures/, en dehors de docs/
     subprocess.run(["typst", "compile", "--root", ".", "docs/diffusion.typ"], check=True)
     print("Rapport Typst : docs/diffusion.typ -> docs/diffusion.pdf")
 

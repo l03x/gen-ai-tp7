@@ -30,7 +30,7 @@ uv run python partie3_react.py       # ReAct (calculatrice sûre + glossaire)
 uv run python partie4_index.py       # construit index/ (à lancer avant le RAG)
 uv run python partie4_rag.py         # recherche, prompt augmenté, métriques P@k, R@k, MRR
 uv run python partie5_mlflow.py      # runs MLflow (expérience « tp2-rag »)
-uv run python partie6_diffusion.py   # équations de diffusion -> planning_diffusion.png
+uv run python partie6_diffusion.py   # équations de diffusion -> captures/planning_diffusion.png
 ```
 
 Interfaces :

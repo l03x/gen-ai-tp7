@@ -19,7 +19,7 @@ $macron(alpha)_t = product_(s=1)^t alpha_s$ et $"SNR"(t) = macron(alpha)_t / (1 
 
 Le SNR vaut 1 vers $t approx 259$.
 
-#figure(image("../planning_diffusion.png", width: 70%), caption: [Signal et bruit en fonction de $t$])
+#figure(image("../captures/planning_diffusion.png", width: 70%), caption: [Signal et bruit en fonction de $t$])
 
 = Forme fermée
 $ x_t = sqrt(macron(alpha)_t) x_0 + sqrt(1 - macron(alpha)_t) epsilon, quad epsilon ~ cal(N)(0, I) $
