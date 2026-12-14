@@ -10,11 +10,11 @@ from config import llm
 class Avis(BaseModel):
     """Contrat de sortie attendu pour chaque avis."""
     titre: str = Field(description="Titre du film")
-    # TODO : sentiment limité à "positif", "négatif" ou "neutre" (Literal)
+    # Literal : seules ces trois valeurs sont acceptées
     sentiment: Literal["positif", "négatif", "neutre"] = Field(description="Polarité globale de l'avis")
-    # TODO : note entière comprise entre 0 et 5 (Field(ge=..., le=...))
+    # ge/le : note entière bornée entre 0 et 5
     note: int = Field(ge=0, le=5, description="Note sur 5 donnée par l'auteur")
-    # TODO : points_forts : liste de chaînes (vide par défaut)
+    # liste vide par défaut (default_factory)
     points_forts: list[str] = Field(default_factory=list, description="Qualités citées (0 à 3)")
 
 
@@ -24,7 +24,7 @@ CONSIGNE = ("Analyse l'avis de film suivant et réponds UNIQUEMENT avec un objet
 
 def extraire(texte, mode="schema", essais_max=1):
     """mode = 'prompt' (consigne seule), 'json' (format JSON libre) ou 'schema' (JSON Schema imposé)."""
-    # TODO : None, "json" ou Avis.model_json_schema() selon le mode
+    # format demandé au LLM : aucun, JSON libre ou JSON Schema imposé
     fmt = {"prompt": None, "json": "json", "schema": Avis.model_json_schema()}[mode]
     messages = [{"role": "user", "content": CONSIGNE + texte}]
     for essai in range(essais_max):
@@ -32,8 +32,6 @@ def extraire(texte, mode="schema", essais_max=1):
         try:
             return Avis.model_validate_json(brut), essai + 1
         except ValidationError as e:
-            # TODO : ajouter la réponse invalide (role assistant) puis un message user
-            #        contenant l'erreur e.errors()[0]["msg"] et demandant le JSON corrigé
             # Boucle de correction : on renvoie l'erreur au modèle
             messages += [{"role": "assistant", "content": brut},
                          {"role": "user", "content": f"Ta réponse est invalide : {e.errors()[0]['msg']}. "
@@ -43,7 +41,7 @@ def extraire(texte, mode="schema", essais_max=1):
 
 def taux_validite(resultats):
     """Taux_JSON = (1/N) * somme des indicatrices de validité."""
-    # TODO : proportion de résultats différents de None
+    # proportion de réponses validées (différentes de None)
     return sum(r is not None for r in resultats) / len(resultats)
 
 

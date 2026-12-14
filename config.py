@@ -20,6 +20,7 @@ def llm(messages, temperature=0.2, format=None, tools=None, modele=MODELE):
         options["response_format"] = {"type": "json_schema", "json_schema": {"name": "sortie", "schema": format}}
     if tools:
         options["tools"] = tools
-    r = client.chat.completions.create(model=modele, messages=messages, temperature=temperature, **options)
+    r = client.chat.completions.create(model=modele, messages=messages, temperature=temperature,
+                                       reasoning_effort="low", **options)
     # exclude_none : le message est renvoyé tel quel dans l'historique (agent), sans champs vides
     return r.choices[0].message.model_dump(exclude_none=True)

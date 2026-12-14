@@ -34,14 +34,14 @@ class RAG:
         self.chunks, self.meta = d["chunks"], d["meta"]
 
     def rechercher(self, question, k=3):
-        # TODO : encoder la question, interroger self.index, renvoyer [(score, id), ...]
+        # embedding de la question puis ses k plus proches voisins dans l'index
         q = self.encode([question])
         scores, ids = self.index.search(q, k)
         return [(float(s), int(i)) for s, i in zip(scores[0], ids[0]) if i >= 0]
 
     def prompt(self, question, k=3):
         res = self.rechercher(question, k)
-        # TODO : lignes « [j] (source) texte du chunk » pour chaque passage
+        # un passage numéroté par ligne, avec sa source, pour que le LLM cite [j]
         contexte = "\n".join(f"[{j + 1}] ({self.meta[i]['source']}) {self.chunks[i]}" for j, (_, i) in enumerate(res))
         return PROMPT.format(contexte=contexte, question=question), res
 
@@ -54,13 +54,13 @@ class RAG:
 # ------------------------------------------------------------------ métriques de recherche
 def precision_rappel(sources_trouvees, pertinents, k):
     top = list(dict.fromkeys(sources_trouvees))[:k]           # documents distincts, dans l'ordre
-    # TODO : P@k et R@k
+    # P@k = pertinents trouvés / k ; R@k = pertinents trouvés / nombre de pertinents
     inter = len(set(top) & set(pertinents))
     return inter / k, inter / len(pertinents)
 
 
 def rang_reciproque(sources_trouvees, pertinents):
-    # TODO : 1 / rang du premier document pertinent (0 s'il est absent)
+    # 1 / rang du premier document pertinent, 0 s'il n'apparaît pas
     for r, s in enumerate(dict.fromkeys(sources_trouvees), start=1):
         if s in pertinents:
             return 1 / r

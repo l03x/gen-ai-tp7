@@ -51,10 +51,10 @@ def executer_appel(appel):
     nom, args = appel["function"]["name"], appel["function"]["arguments"]
     if isinstance(args, str):
         args = json.loads(args)
-    # TODO : refuser tout outil absent de FONCTIONS (liste blanche)
+    # on refuse tout outil absent de FONCTIONS
     if nom not in FONCTIONS:                         # liste blanche : on n'exécute que nos outils
         return {"erreur": f"outil {nom} non autorisé"}
-    # TODO : exécuter FONCTIONS[nom](**args) et renvoyer {"erreur": ...} en cas de TypeError
+    # exécution de l'outil ; une erreur d'arguments est renvoyée au LLM au lieu de planter
     try:
         return FONCTIONS[nom](**args)
     except TypeError as e:                           # arguments inventés ou manquants
@@ -68,11 +68,10 @@ def agent(question, max_tours=4, verbose=True):
     for _ in range(max_tours):
         msg = llm(messages, temperature=0.0, tools=OUTILS)
         messages.append(msg)
-        # TODO : s'il n'y a pas de tool_calls -> renvoyer msg["content"]
+        # pas d'appel d'outil : le LLM a donné sa réponse finale
         if not msg.get("tool_calls"):
             return msg["content"]
-        # TODO : sinon, pour chaque appel : exécuter, afficher, puis ajouter un message
-        #        {"role": "tool", "content": json.dumps(resultat), "tool_name": nom_de_l_outil}
+        # sinon on exécute chaque outil demandé et on renvoie son résultat (rôle tool)
         for appel in msg["tool_calls"]:
             res = executer_appel(appel)
             if verbose:
@@ -87,5 +86,6 @@ if __name__ == "__main__":
               "Calcule la moyenne de 12 (coef 2), 15 (coef 1) et 17,5 (coef 3).",
               "Quelle est la moyenne de Salma si le TP compte 40 % et l'examen 60 % ?",
               "Explique en une phrase ce qu'est un token."]:
-        print("\nQ :", q)
-        print("R :", agent(q))
+        print(f"\n{'=' * 80}\nQ : {q}\n{'-' * 80}")   # les appels d'outils s'affichent entre Q et R
+        print(f"R : {agent(q)}")
+    print("=" * 80)

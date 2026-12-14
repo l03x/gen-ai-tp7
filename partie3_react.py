@@ -13,10 +13,10 @@ def calculatrice(expr: str) -> float:
     def ev(n):
         if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
             return n.value
-        # TODO : ast.BinOp dont l'opérateur est dans OPS -> OPS[type(n.op)](ev(n.left), ev(n.right))
+        # opération autorisée (+ - * / **) : on évalue les deux opérandes récursivement
         if isinstance(n, ast.BinOp) and type(n.op) in OPS:
             return OPS[type(n.op)](ev(n.left), ev(n.right))
-        # TODO : ast.UnaryOp (moins unaire)
+        # moins unaire (ex. -3)
         if isinstance(n, ast.UnaryOp) and type(n.op) in OPS:
             return OPS[type(n.op)](ev(n.operand))
         raise ValueError("expression non autorisée")
@@ -50,13 +50,13 @@ Réponse : 3 fois 7,5 font 22,5.
 
 Question : """
 
-# TODO : expression régulière qui capture outil et argument dans « Action : outil[argument] »
+# capture l'outil et l'argument dans « Action : outil[argument] »
 MOTIF_ACTION = re.compile(r"Action\s*:\s*(\w+)\s*\[(.*?)\]")
 
 
 def analyser(texte):
     """Renvoie ('action', outil, argument), ('reponse', texte) ou ('rien', None)."""
-    # TODO
+    # une action est prioritaire, sinon on cherche la réponse finale
     m = MOTIF_ACTION.search(texte)
     if m:
         return "action", m.group(1), m.group(2)
@@ -88,6 +88,7 @@ def react(question, max_etapes=5, generer=None, verbose=True):
 
 if __name__ == "__main__":
     # Tests hors-ligne du parseur et des outils (sans LLM)
+    print(f"{'=' * 80}\nTests sans LLM\n{'-' * 80}")
     print(calculatrice("(12 + 15 + 17,5) / 3"), calculatrice("2 ** 10"))
     try:
         calculatrice("__import__('os').system('ls')")
@@ -97,4 +98,6 @@ if __name__ == "__main__":
     print(analyser("Pensée : j'ai fini.\nRéponse : La moyenne vaut 14,83."))
     # Avec le LLM
     for q in ["Quelle est la moyenne de 12, 15 et 17,5 ?", "Que signifie top-p ? Donne la définition du glossaire."]:
-        print("\nQ :", q, "\nR :", react(q))
+        print(f"\n{'=' * 80}\nQ : {q}\n{'-' * 80}")   # les actions s'affichent entre Q et R
+        print(f"R : {react(q)}")
+    print("=" * 80)

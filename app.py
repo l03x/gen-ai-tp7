@@ -23,29 +23,28 @@ with st.sidebar:
         st.session_state.msgs = []
 
 if "msgs" not in st.session_state:
-    # TODO : initialiser l'historique (liste vide)
+    # historique conservé entre les ré-exécutions du script
     st.session_state.msgs = []
-# TODO : réafficher tous les messages de l'historique avec st.chat_message(role).write(contenu)
+# Streamlit ré-exécute tout le script à chaque interaction : on réaffiche la conversation
 for m in st.session_state.msgs:
     st.chat_message(m["role"]).write(m["content"])
 
 if question := st.chat_input("Posez une question sur le cours…"):
-    # TODO : ajouter la question à l'historique et l'afficher
+    # mémoriser et afficher la question
     st.session_state.msgs.append({"role": "user", "content": question})
     st.chat_message("user").write(question)
-    # TODO : construire le prompt avec rag.prompt(question, k) si le RAG est activé
+    # prompt augmenté avec les k passages, ou question seule sans RAG
     if utiliser_rag:
         prompt, res = rag.prompt(question, k)
     else:
         prompt, res = question, []
-    # TODO : appeler ollama.chat(..., stream=True) et afficher la réponse avec st.write_stream
+    # réponse du LLM en streaming, affichée au fur et à mesure
     t0 = time.time()
-    # (ici via le client OpenAI de config.py au lieu d'ollama.chat)
     flux = client.chat.completions.create(model=MODELE, messages=[{"role": "user", "content": prompt}],
-                                          temperature=T, stream=True)
+                                          temperature=T, reasoning_effort="low", stream=True)
     with st.chat_message("assistant"):
         reponse = st.write_stream(c.choices[0].delta.content or "" for c in flux)
-        # TODO : afficher les sources dans un st.expander puis mémoriser la réponse
+        # sources consultables sous la réponse, puis réponse ajoutée à l'historique
         if res:
             with st.expander(f"Sources ({time.time() - t0:.1f} s)"):
                 for j, (s, i) in enumerate(res):

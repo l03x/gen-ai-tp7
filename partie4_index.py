@@ -20,9 +20,9 @@ def decouper(texte, c=60, o=10):
     assert 0 <= o < c
     mots = texte.split()
     L = len(mots)
-    # TODO : nombre de chunks (formule du cours, au moins 1)
+    # nombre de chunks (au moins 1 pour un texte court)
     n = max(1, math.ceil((L - o) / (c - o)))          # n_chunks = ceil((L - o) / (c - o))
-    # TODO : renvoyer la liste des n chunks (chaînes de c mots au plus)
+    # chunk i : c mots à partir de i * (c - o), donc o mots en commun avec le précédent
     return [" ".join(mots[i * (c - o): i * (c - o) + c]) for i in range(n)]
 
 
@@ -43,7 +43,7 @@ def encodeur(nom=None):
 
 
 def construire_index(E):
-    # TODO : index FAISS exact par produit scalaire de dimension E.shape[1], puis ajouter E
+    # index exact : la recherche compare la question à tous les vecteurs
     index = faiss.IndexFlatIP(E.shape[1])              # produit scalaire = cosinus (vecteurs normalisés)
     index.add(E)
     return index
